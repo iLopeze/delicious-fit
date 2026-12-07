@@ -4,7 +4,8 @@ import { revalidatePath } from 'next/cache'
 import { calcularPedido, EXTRA_PORCION, type FormaPago, type Porcion } from '@/lib/dominio/dinero'
 import { tarifaLugar, type RangoEnvio } from '@/lib/dominio/envio'
 import { despuesDelCierre, hoyLocal } from '@/lib/dominio/horario'
-import { leerConfig, recalcularEnvioLugar } from '@/lib/pedidos/servidor'
+import { envioAlCapturar } from '@/lib/pedidos/recalcularEnvio'
+import { leerConfig, recalcularEnvioLugar, type Db } from '@/lib/pedidos/servidor'
 import { createClient } from '@/lib/supabase/server'
 import type { Platillo } from '@/lib/tipos'
 
@@ -45,7 +46,7 @@ export async function guardarPedido(input: PedidoInput): Promise<{ ok: true; id:
   if (extras.some((e) => Number.isNaN(e.precio))) return { ok: false, error: 'Un extra ya no existe' }
 
   const lugar = cliente.lugar as unknown as { id: string; rango: RangoEnvio; tarifa_fija: number | null }
-  const envio = tarifaLugar({ rango: lugar.rango, tarifaFija: lugar.tarifa_fija }, config.tarifas)
+  const envio = envioAlCapturar(tarifaLugar({ rango: lugar.rango, tarifaFija: lugar.tarifa_fija }, config.tarifas), await contarSueltos(db, input.fecha, lugar.id))
   const calc = calcularPedido({
     lineas: lineas.map((l) => ({ ...l, precio: platillo.precio })),
     extras, envio, enPlan: false,
@@ -86,4 +87,16 @@ export async function cancelarPedido(id: string): Promise<void> {
   if (error || !p) throw new Error('No se pudo cancelar')
   if (!p.plan_id) await recalcularEnvioLugar(db, p.fecha, p.lugar_id)
   revalidatePath('/hoy')
+}
+
+function contarSueltos(db: Db, fecha: string, lugarId: string): Promise<number> {
+  return Promise.resolve(db.from('pedidos').select('id', { count: 'exact', head: true }).eq('fecha', fecha).eq('lugar_id', lugarId).is('plan_id', null).neq('estado', 'cancelado')).then((r) => r.count ?? 0)
+}
+
+// Lo que pagaría de envío un pedido nuevo de ese lugar ese día (para mostrarlo en el formulario)
+export async function envioDelDia(fecha: string, lugarId: string): Promise<number> {
+  const db = await createClient()
+  const [{ data: lugar }, config, n] = await Promise.all([db.from('lugares').select('rango, tarifa_fija').eq('id', lugarId).single(), leerConfig(db), contarSueltos(db, fecha, lugarId)])
+  if (!lugar) return 0
+  return envioAlCapturar(tarifaLugar({ rango: lugar.rango, tarifaFija: lugar.tarifa_fija }, config.tarifas), n)
 }

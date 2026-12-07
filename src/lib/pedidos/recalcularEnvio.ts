@@ -5,3 +5,8 @@ export function repartirEnvio(tarifa: number, pedidos: { id: string; pagado: boo
   const parte = envioCompartido(tarifa, pedidos.length)
   return pedidos.filter((p) => !p.pagado).map((p) => ({ id: p.id, envio: parte }))
 }
+
+// Parte del envío para un pedido nuevo: cuenta los sueltos que ya hay en el lugar ese día más él
+export function envioAlCapturar(tarifa: number, sueltosExistentes: number): number {
+  return envioCompartido(tarifa, sueltosExistentes + 1)
+}

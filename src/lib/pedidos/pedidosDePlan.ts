@@ -35,15 +35,37 @@ export async function asegurarPedidosDePlan(db: Db, fecha: string): Promise<numb
       { onConflict: 'plan_id,fecha', ignoreDuplicates: true },
     )
     .select('id, plan_id')
-  if (!creados?.length) return 0
 
-  await db.from('pedido_lineas').insert(
-    creados.map((p) => {
-      const d = filas.find((x) => x.plan_id === p.plan_id)!
-      const preferida = d.proteina ?? d.plan.cliente.proteina_preferida
-      const proteina = platillo?.proteinas.length ? (preferida && platillo.proteinas.includes(preferida) ? preferida : platillo.proteinas[0]) : null
-      return { pedido_id: p.id, proteina, porcion: 120, cantidad: 1, precio: 0 }
+  // Rellena líneas faltantes (insert fallido) y proteínas sin elegir (menú publicado después)
+  const { data: pedidos } = await db.from('pedidos').select('id, plan_id, lineas:pedido_lineas(id, proteina)').eq('fecha', fecha).not('plan_id', 'is', null).neq('estado', 'cancelado')
+  const { insertar, actualizar } = lineasPlanPendientes(
+    (pedidos ?? []).map((p) => {
+      const d = filas.find((x) => x.plan_id === p.plan_id)
+      return { id: p.id, preferida: d ? (d.proteina ?? d.plan.cliente.proteina_preferida) : null, lineas: p.lineas }
     }),
+    platillo?.proteinas ?? [],
   )
-  return creados.length
+  if (insertar.length) {
+    const { error } = await db.from('pedido_lineas').insert(insertar.map((l) => ({ ...l, porcion: 120, cantidad: 1, precio: 0 })))
+    if (error) throw new Error('No se pudieron crear los platillos del plan')
+  }
+  await Promise.all(actualizar.map((l) => db.from('pedido_lineas').update({ proteina: l.proteina }).eq('id', l.id)))
+  return creados?.length ?? 0
+}
+
+function elegirProteina(preferida: string | null, proteinas: string[]): string | null {
+  if (!proteinas.length) return null
+  return preferida && proteinas.includes(preferida) ? preferida : proteinas[0]
+}
+
+// Qué líneas de pedidos de plan faltan o tienen una proteína que no está en el menú del día
+export function lineasPlanPendientes(
+  pedidos: { id: string; preferida: string | null; lineas: { id: string; proteina: string | null }[] }[],
+  proteinas: string[],
+): { insertar: { pedido_id: string; proteina: string | null }[]; actualizar: { id: string; proteina: string }[] } {
+  const insertar = pedidos.filter((p) => !p.lineas.length).map((p) => ({ pedido_id: p.id, proteina: elegirProteina(p.preferida, proteinas) }))
+  const actualizar = proteinas.length
+    ? pedidos.flatMap((p) => p.lineas.filter((l) => !l.proteina || !proteinas.includes(l.proteina)).map((l) => ({ id: l.id, proteina: elegirProteina(p.preferida, proteinas)! })))
+    : []
+  return { insertar, actualizar }
 }

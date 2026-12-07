@@ -7,7 +7,7 @@ import { HoraComida } from '@/components/HoraComida'
 import { calcularPedido, formatoPesos, type FormaPago, type Porcion } from '@/lib/dominio/dinero'
 import { despuesDelCierre, diaSemana } from '@/lib/dominio/horario'
 import type { Extra, Platillo } from '@/lib/tipos'
-import { guardarPedido, type EstadoPago } from './actions'
+import { envioDelDia, guardarPedido, type EstadoPago } from './actions'
 
 interface Linea { proteina: string | null; aderezo: string | null; porcion: Porcion }
 
@@ -44,15 +44,22 @@ export function FormPedido({ hoy, menu, extras, comisionPct, cierre }: { hoy: st
   const [nota, setNota] = useState('')
   const [mensaje, setMensaje] = useState<{ tipo: 'ok' | 'error' | 'aviso'; texto: string } | null>(null)
   const [guardando, setGuardando] = useState(false)
+  const [envio, setEnvio] = useState(0)
+  const actualizarEnvio = (f: string, c: ClienteResumen | null) => {
+    setEnvio(c?.envio ?? 0)
+    if (c && f) envioDelDia(f, c.lugar.id).then(setEnvio).catch(() => {})
+  }
 
   function elegirFecha(f: string) {
     setFecha(f)
     const p = menu.find((m) => m.fecha === f)?.platillo ?? null
     setLineas((ls) => ls.map(() => nuevaLinea(p)))
+    actualizarEnvio(f, cliente)
   }
 
   function elegirCliente(c: ClienteResumen | null) {
     setCliente(c)
+    actualizarEnvio(fecha, c)
     if (c) {
       setHora(c.horaComida)
       if (c.proteinaPreferida && platillo?.proteinas.includes(c.proteinaPreferida)) setLineas((ls) => ls.map((l) => ({ ...l, proteina: c.proteinaPreferida })))
@@ -66,12 +73,12 @@ export function FormPedido({ hoy, menu, extras, comisionPct, cierre }: { hoy: st
       calcularPedido({
         lineas: lineas.map((l) => ({ ...l, precio: platillo?.precio ?? 0, cantidad: 1 })),
         extras: extras.filter((e) => cantExtras[e.id]).map((e) => ({ extraId: e.id, precio: e.precio, cantidad: cantExtras[e.id] })),
-        envio: cliente?.envio ?? 0,
+        envio: cliente ? envio : 0,
         enPlan: false,
         formaPago: estadoPago === 'pagado' ? formaPago : null,
         comisionPct,
       }),
-    [lineas, platillo, extras, cantExtras, cliente, estadoPago, formaPago, comisionPct],
+    [lineas, platillo, extras, cantExtras, cliente, envio, estadoPago, formaPago, comisionPct],
   )
 
   async function guardar() {
