@@ -1,0 +1,23 @@
+export const TZ = 'America/Mazatlan'
+
+function partes(ahora: Date) {
+  const p = Object.fromEntries(
+    new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
+      .formatToParts(ahora)
+      .map((x) => [x.type, x.value]),
+  )
+  return { fecha: `${p.year}-${p.month}-${p.day}`, minutos: Number(p.hour) * 60 + Number(p.minute) }
+}
+
+export function hoyLocal(ahora: Date): string {
+  return partes(ahora).fecha
+}
+
+export function minutosAlCierre(ahora: Date, cierre: string): number {
+  const [h, m] = cierre.split(':').map(Number)
+  return h * 60 + m - partes(ahora).minutos
+}
+
+export function despuesDelCierre(ahora: Date, cierre: string): boolean {
+  return minutosAlCierre(ahora, cierre) < 0
+}
