@@ -36,7 +36,7 @@ export default async function Deudas() {
       {deudores.map((d) => (
         <details key={d.id} className="tarjeta">
           <summary className="flex min-h-11 cursor-pointer items-center justify-between">
-            <span><b>{d.nombre}</b><span className="block text-xs text-gray-500">hace {d.diasAtraso} días</span></span>
+            <span><b>{d.nombre}</b><span className="block text-xs text-gray-500">{d.diasAtraso ? `hace ${d.diasAtraso} días` : 'de hoy'}</span></span>
             <b className="text-rojo">{formatoPesos(d.restante)}</b>
           </summary>
           <ul className="my-2 text-sm text-gray-600">

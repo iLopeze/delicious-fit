@@ -8,6 +8,6 @@ export function saldo(cargos: { monto: number; fecha: string }[], abonos: { mont
     if (cubierto >= c.monto) cubierto -= c.monto
     else { pendienteDesde = c.fecha; break }
   }
-  const diasAtraso = pendienteDesde ? Math.round((Date.parse(hoy) - Date.parse(pendienteDesde)) / 86_400_000) : 0
+  const diasAtraso = pendienteDesde ? Math.max(0, Math.round((Date.parse(hoy) - Date.parse(pendienteDesde)) / 86_400_000)) : 0
   return { debe, abonado, restante: Math.max(0, debe - abonado), diasAtraso }
 }
