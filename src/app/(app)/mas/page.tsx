@@ -4,6 +4,8 @@ import { createClient } from '@/lib/supabase/server'
 
 const enlaces = [
   { href: '/pendientes', texto: 'Pendientes (monitor de cocina)' },
+  { href: '/dinero', texto: 'Dinero: ventas, gastos y ganancia' },
+  { href: '/gastos', texto: 'Gastos' },
   { href: '/clientes', texto: 'Clientes y lugares' },
   { href: '/menu', texto: 'Menú semanal' },
   { href: '/catalogo', texto: 'Platillos, extras y tarifas' },

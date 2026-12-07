@@ -1,7 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  // Fotos de tickets: el navegador las reduce, pero dejamos margen
+  experimental: { serverActions: { bodySizeLimit: '4mb' } },
   turbopack: {
     rules: {
       "*.css": {
