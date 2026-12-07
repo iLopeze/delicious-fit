@@ -22,6 +22,12 @@ export function despuesDelCierre(ahora: Date, cierre: string): boolean {
   return minutosAlCierre(ahora, cierre) < 0
 }
 
+// Días pasados, o hoy después de la hora en que se da todo por entregado
+export function diaTerminado(fecha: string, ahora: Date, hora: string): boolean {
+  const hoy = hoyLocal(ahora)
+  return fecha < hoy || (fecha === hoy && despuesDelCierre(ahora, hora))
+}
+
 export function sumarDias(fecha: string, n: number): string {
   const d = new Date(fecha + 'T12:00:00Z')
   d.setUTCDate(d.getUTCDate() + n)

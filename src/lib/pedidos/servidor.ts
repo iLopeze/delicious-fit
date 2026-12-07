@@ -12,6 +12,7 @@ export async function leerConfig(db: Db) {
   return {
     comisionPct: Number(c.comision_pct ?? 3.5),
     cierre: c.cierre ?? '11:30',
+    entregaAuto: c.entrega_auto ?? '16:00',
     tarifas: Object.fromEntries((tarifas ?? []).map((t) => [t.rango, t.precio])) as Record<RangoEnvio, number>,
   }
 }

@@ -1,5 +1,6 @@
 import { totalesProteina } from '@/lib/dominio/cocina'
 import type { Porcion } from '@/lib/dominio/dinero'
+import { diaTerminado } from '@/lib/dominio/horario'
 import { createClient } from '@/lib/supabase/server'
 import type { Platillo } from '@/lib/tipos'
 import { asegurarPedidosDePlan } from './pedidosDePlan'
@@ -38,16 +39,20 @@ type Fila = {
 export async function obtenerDia(fecha: string, soloPendientes = false): Promise<Dia> {
   const db = await createClient()
   await asegurarPedidosDePlan(db, fecha)
+  // A las 4 pm se dan por entregados los que no hay que cobrar (pagados, de plan y fiados); solo quedan los de cobrar al entregar
+  const config = await leerConfig(db)
+  if (diaTerminado(fecha, new Date(), config.entregaAuto)) {
+    await db.from('pedidos').update({ estado: 'entregado' }).eq('fecha', fecha).eq('estado', 'por_preparar').neq('estado_pago', 'cobrar_al_entregar')
+  }
   let consulta = db
     .from('pedidos')
     .select('id, hora_comida, estado, estado_pago, plan_id, venta, comision_tarjeta, nota, cliente:clientes(nombre), lugar:lugares(nombre, zona, ubicacion_url), lineas:pedido_lineas(proteina, porcion, cantidad, aderezo), extras:pedido_extras(cantidad, extra:extras(nombre))')
     .eq('fecha', fecha)
     .neq('estado', 'cancelado')
   if (soloPendientes) consulta = consulta.neq('estado', 'entregado')
-  const [{ data: menu }, { data }, config] = await Promise.all([
+  const [{ data: menu }, { data }] = await Promise.all([
     db.from('menu').select('platillo:platillos(*)').eq('fecha', fecha).maybeSingle(),
     consulta.order('hora_comida'),
-    leerConfig(db),
   ])
   const filas = (data ?? []) as unknown as Fila[]
 

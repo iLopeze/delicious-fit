@@ -179,6 +179,7 @@ La lista del día por zona y hora, para ir tachando. Estados: *por entregar → 
 - Un toque en la casilla lo marca **entregado** (y otro lo desmarca).
 - Si es "cobrar al entregar", al tacharlo aparecen efectivo / transferencia / tarjeta (o "entregar sin cobrar").
 - Tocar el resto de la fila abre ubicación, cobro y cancelar.
+- **A las 4 pm** los pedidos pagados, de plan y fiados se marcan entregados solos; solo hay que tachar los de cobrar al entregar. Los días pasados también se cierran así.
 - Arriba siguen el resumen del día (con lo cobrado) y el aviso de planes por renovar.
 
 ### 7.5 Plan semanal
