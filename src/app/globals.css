@@ -1,26 +1,36 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+@theme {
+  --color-verde: #2e9b3e;
+  --color-rojo: #d93a4a;
+  --color-naranja: #f29b30;
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: #f6f6f6;
+  color: #1a1a1a;
+}
+
+/* Botones y casillas grandes para el pulgar */
+.chip {
+  @apply min-h-11 rounded-full border border-gray-300 bg-white px-4 text-sm;
+}
+.chip[aria-pressed="true"] {
+  @apply border-verde bg-verde text-white;
+}
+.campo {
+  @apply min-h-11 w-full rounded-xl border border-gray-300 bg-white px-3;
+}
+.btn {
+  @apply min-h-12 rounded-xl bg-rojo px-4 font-semibold text-white disabled:opacity-50;
+}
+.btn-sec {
+  @apply min-h-11 rounded-xl border-2 border-verde px-4 font-semibold text-verde;
+}
+.etiqueta {
+  @apply mb-1 block text-xs uppercase tracking-wide text-gray-500;
+}
+.tarjeta {
+  @apply rounded-xl bg-white p-4 shadow-sm;
 }
