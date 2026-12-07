@@ -20,8 +20,8 @@ const ESQUEMA = {
 export const leerConGemini: LectorTicket = async ({ base64, mime }) => {
   const llave = process.env.GEMINI_API_KEY
   if (!llave) throw new Error('sin llave')
-  const modelo = process.env.GEMINI_MODEL || 'gemini-2.5-flash'
-  const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${modelo}:generateContent`, {
+  const modelo = process.env.GEMINI_MODEL || 'gemini-flash-latest'
+  const pedir = () => fetch(`https://generativelanguage.googleapis.com/v1beta/models/${modelo}:generateContent`, {
     method: 'POST',
     headers: { 'content-type': 'application/json', 'x-goog-api-key': llave },
     body: JSON.stringify({
@@ -30,6 +30,9 @@ export const leerConGemini: LectorTicket = async ({ base64, mime }) => {
     }),
     signal: AbortSignal.timeout(45_000),
   })
+  let r = await pedir()
+  // El plan gratis a veces responde "ocupado"; un segundo intento suele bastar
+  if (r.status === 503 || r.status === 429) r = await new Promise<Response>((ok) => setTimeout(() => ok(pedir()), 2000))
   if (!r.ok) throw new Error('lectura')
   const datos = await r.json()
   const texto = datos?.candidates?.[0]?.content?.parts?.[0]?.text
