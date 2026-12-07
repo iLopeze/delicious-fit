@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { calcularPedido, formatoPesos } from '@/lib/dominio/dinero'
+import { calcularPedido, formatoPesos, pesosACentavos } from '@/lib/dominio/dinero'
 
 const L = (o = {}) => ({ precio: 15500, cantidad: 1, porcion: 120 as const, proteina: 'Pollo', aderezo: null, ...o })
 
@@ -26,4 +26,10 @@ test('plan: platillo y envío incluidos, porción grande y extras se cobran', ()
 test('formato', () => {
   expect(formatoPesos(15500)).toBe('$155')
   expect(formatoPesos(18630)).toBe('$186.30')
+})
+
+test('pesos escritos a centavos', () => {
+  expect(pesosACentavos('155')).toBe(15500)
+  expect(pesosACentavos('$1,186.30')).toBe(118630)
+  expect(pesosACentavos('abc')).toBeNaN()
 })

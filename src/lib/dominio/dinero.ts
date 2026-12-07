@@ -27,6 +27,11 @@ export function calcularPedido(p: {
   return { platillos, porciones, extras, envio: p.envio, venta, comisionTarjeta, total: venta + comisionTarjeta }
 }
 
+export function pesosACentavos(texto: string): number {
+  const limpio = texto.replace(/[$,\s]/g, '')
+  return /^\d+(\.\d{1,2})?$/.test(limpio) ? Math.round(Number(limpio) * 100) : NaN
+}
+
 export function formatoPesos(centavos: number): string {
   const pesos = centavos / 100
   return '$' + (centavos % 100 === 0 ? pesos.toLocaleString('es-MX') : pesos.toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 }))

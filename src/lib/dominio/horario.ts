@@ -21,3 +21,18 @@ export function minutosAlCierre(ahora: Date, cierre: string): number {
 export function despuesDelCierre(ahora: Date, cierre: string): boolean {
   return minutosAlCierre(ahora, cierre) < 0
 }
+
+export function sumarDias(fecha: string, n: number): string {
+  const d = new Date(fecha + 'T12:00:00Z')
+  d.setUTCDate(d.getUTCDate() + n)
+  return d.toISOString().slice(0, 10)
+}
+
+export function lunesDe(fecha: string): string {
+  const dow = new Date(fecha + 'T12:00:00Z').getUTCDay()
+  return sumarDias(fecha, dow === 0 ? -6 : 1 - dow)
+}
+
+export function diaSemana(fecha: string): string {
+  return new Date(fecha + 'T12:00:00Z').toLocaleDateString('es-MX', { weekday: 'long', day: 'numeric', month: 'short', timeZone: 'UTC' })
+}
