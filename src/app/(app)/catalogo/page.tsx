@@ -10,6 +10,7 @@ const NOMBRES_CONFIG: Record<string, string> = {
   cierre: 'Cierre de pedidos (HH:MM)',
   envio_semanal: 'Envío semanal del plan ($)',
   envio_semanal_compartido: 'Envío semanal compartido ($)',
+  gasto_fijo_mensual: 'Gas, luz y agua al mes ($)',
 }
 
 function FormPlatillo({ p }: { p?: Platillo }) {
@@ -81,7 +82,7 @@ export default async function Catalogo() {
           <form key={c.clave} action={guardarConfig} className="flex flex-wrap items-center gap-2 py-2">
             <input type="hidden" name="clave" value={c.clave} />
             <span className="w-56">{NOMBRES_CONFIG[c.clave] ?? c.clave}</span>
-            <input name="valor" defaultValue={c.clave.startsWith('envio_') ? pesos(Number(c.valor)) : c.valor} required className="campo w-28" aria-label={NOMBRES_CONFIG[c.clave]} />
+            <input name="valor" defaultValue={c.clave.startsWith('envio_') || c.clave === 'gasto_fijo_mensual' ? pesos(Number(c.valor)) : c.valor} required className="campo w-28" aria-label={NOMBRES_CONFIG[c.clave]} />
             <button className="btn-sec">Guardar</button>
           </form>
         ))}

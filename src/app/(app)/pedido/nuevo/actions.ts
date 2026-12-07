@@ -60,6 +60,7 @@ export async function guardarPedido(input: PedidoInput): Promise<{ ok: true; id:
       fecha: input.fecha, cliente_id: cliente.id, lugar_id: lugar.id, hora_comida: input.horaComida,
       estado_pago: input.estadoPago, forma_pago: input.estadoPago === 'pagado' ? input.formaPago : null,
       envio, venta: calc.venta, comision_tarjeta: calc.comisionTarjeta, nota: input.nota.trim() || null,
+      cobrado_el: input.estadoPago === 'pagado' ? hoyLocal(new Date()) : null,
     })
     .select('id')
     .single()

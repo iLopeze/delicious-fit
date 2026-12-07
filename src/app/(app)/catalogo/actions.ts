@@ -44,7 +44,7 @@ export async function guardarTarifa(form: FormData) {
 export async function guardarConfig(form: FormData) {
   const db = await createClient()
   const clave = String(form.get('clave'))
-  const valor = clave.startsWith('envio_') ? String(precio(form, 'valor')) : String(form.get('valor')).trim()
+  const valor = clave.startsWith('envio_') || clave === 'gasto_fijo_mensual' ? String(precio(form, 'valor')) : String(form.get('valor')).trim()
   if (clave === 'comision_pct' && !(Number(valor) >= 0)) throw new Error('Porcentaje inválido')
   if (clave === 'cierre' && !/^\d{2}:\d{2}$/.test(valor)) throw new Error('Hora inválida')
   await ok(await db.from('config').update({ valor }).eq('clave', clave))

@@ -2,6 +2,7 @@
 
 import { revalidatePath } from 'next/cache'
 import { comision, type FormaPago } from '@/lib/dominio/dinero'
+import { hoyLocal } from '@/lib/dominio/horario'
 import { leerConfig } from '@/lib/pedidos/servidor'
 import { createClient } from '@/lib/supabase/server'
 
@@ -24,7 +25,7 @@ export async function cobrar(id: string, formaPago: FormaPago): Promise<void> {
   if (p.estado_pago !== 'cobrar_al_entregar') throw new Error('Este pedido no está pendiente de cobro')
   const r = await db
     .from('pedidos')
-    .update({ estado_pago: 'pagado', forma_pago: formaPago, comision_tarjeta: formaPago === 'tarjeta' ? comision(p.venta, comisionPct) : 0 })
+    .update({ estado_pago: 'pagado', cobrado_el: hoyLocal(new Date()), forma_pago: formaPago, comision_tarjeta: formaPago === 'tarjeta' ? comision(p.venta, comisionPct) : 0 })
     .eq('id', id)
   if (r.error) throw new Error('No se pudo cobrar')
   revalidatePath('/hoy')
