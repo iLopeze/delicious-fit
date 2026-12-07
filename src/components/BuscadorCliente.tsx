@@ -11,7 +11,7 @@ export function BuscadorCliente({ cliente, alElegir }: { cliente: ClienteResumen
   const [creando, setCreando] = useState(false)
 
   useEffect(() => {
-    if (cliente || !q.trim()) return setResultados([])
+    if (cliente || !q.trim()) return
     const t = setTimeout(() => buscarClientes(q).then(setResultados).catch(() => {}), 250)
     return () => clearTimeout(t)
   }, [q, cliente])

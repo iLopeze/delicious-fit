@@ -20,7 +20,7 @@ export function NuevoCliente({ nombreInicial = '', alCrear, alCancelar }: { nomb
   const [guardando, setGuardando] = useState(false)
 
   useEffect(() => {
-    if (lugar || nuevo || !qLugar.trim()) return setLugares([])
+    if (lugar || nuevo || !qLugar.trim()) return
     const t = setTimeout(() => buscarLugares(qLugar).then(setLugares).catch(() => {}), 250)
     return () => clearTimeout(t)
   }, [qLugar, lugar, nuevo])
@@ -61,7 +61,7 @@ export function NuevoCliente({ nombreInicial = '', alCrear, alCancelar }: { nomb
             <input value={qLugar} onChange={(e) => setQLugar(e.target.value)} placeholder="Buscar o escribir uno nuevo" className="campo" />
             {!nuevo && (
               <ul className="mt-1 rounded-xl border border-gray-200 bg-white">
-                {lugares.map((l) => (
+                {qLugar.trim() && lugares.map((l) => (
                   <li key={l.id}><button type="button" className="min-h-11 w-full px-3 text-left" onClick={() => setLugar(l)}>{l.nombre} · {l.zona}</button></li>
                 ))}
                 {qLugar.trim() && (
