@@ -2,7 +2,7 @@ import Link from 'next/link'
 
 const pestanas = [
   { href: '/pedido/nuevo', texto: 'Nuevo', icono: '＋' },
-  { href: '/hoy', texto: 'Hoy', icono: '📋' },
+  { href: '/hoy', texto: 'Entregas', icono: '✅' },
   { href: '/deudas', texto: 'Deudas', icono: '💵' },
   { href: '/mas', texto: 'Más', icono: '☰' },
 ]

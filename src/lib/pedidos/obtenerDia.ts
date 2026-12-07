@@ -5,7 +5,7 @@ import type { Platillo } from '@/lib/tipos'
 import { asegurarPedidosDePlan } from './pedidosDePlan'
 import { leerConfig } from './servidor'
 
-export type EstadoPedido = 'por_preparar' | 'empacado' | 'entregado' | 'cancelado'
+export type EstadoPedido = 'por_preparar' | 'entregado' | 'cancelado'
 export type EstadoPago = 'pagado' | 'cobrar_al_entregar' | 'fiado'
 
 export interface PedidoDia {
@@ -34,17 +34,19 @@ type Fila = {
   extras: { cantidad: number; extra: { nombre: string } }[]
 }
 
-export async function obtenerDia(fecha: string): Promise<Dia> {
+// soloPendientes: lo que falta entregar (monitor de la cocina)
+export async function obtenerDia(fecha: string, soloPendientes = false): Promise<Dia> {
   const db = await createClient()
   await asegurarPedidosDePlan(db, fecha)
+  let consulta = db
+    .from('pedidos')
+    .select('id, hora_comida, estado, estado_pago, plan_id, venta, comision_tarjeta, nota, cliente:clientes(nombre), lugar:lugares(nombre, zona, ubicacion_url), lineas:pedido_lineas(proteina, porcion, cantidad, aderezo), extras:pedido_extras(cantidad, extra:extras(nombre))')
+    .eq('fecha', fecha)
+    .neq('estado', 'cancelado')
+  if (soloPendientes) consulta = consulta.neq('estado', 'entregado')
   const [{ data: menu }, { data }, config] = await Promise.all([
     db.from('menu').select('platillo:platillos(*)').eq('fecha', fecha).maybeSingle(),
-    db
-      .from('pedidos')
-      .select('id, hora_comida, estado, estado_pago, plan_id, venta, comision_tarjeta, nota, cliente:clientes(nombre), lugar:lugares(nombre, zona, ubicacion_url), lineas:pedido_lineas(proteina, porcion, cantidad, aderezo), extras:pedido_extras(cantidad, extra:extras(nombre))')
-      .eq('fecha', fecha)
-      .neq('estado', 'cancelado')
-      .order('hora_comida'),
+    consulta.order('hora_comida'),
     leerConfig(db),
   ])
   const filas = (data ?? []) as unknown as Fila[]

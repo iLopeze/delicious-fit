@@ -3,7 +3,7 @@ import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 
 const enlaces = [
-  { href: '/tablero', texto: 'Tablero de cocina (monitor)' },
+  { href: '/pendientes', texto: 'Pendientes (monitor de cocina)' },
   { href: '/clientes', texto: 'Clientes y lugares' },
   { href: '/menu', texto: 'Menú semanal' },
   { href: '/catalogo', texto: 'Platillos, extras y tarifas' },

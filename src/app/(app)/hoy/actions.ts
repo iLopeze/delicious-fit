@@ -5,7 +5,7 @@ import { comision, type FormaPago } from '@/lib/dominio/dinero'
 import { leerConfig } from '@/lib/pedidos/servidor'
 import { createClient } from '@/lib/supabase/server'
 
-const ESTADOS = ['por_preparar', 'empacado', 'entregado'] as const
+const ESTADOS = ['por_preparar', 'entregado'] as const
 
 export async function cambiarEstado(id: string, estado: (typeof ESTADOS)[number]): Promise<void> {
   if (!ESTADOS.includes(estado)) throw new Error('Estado inválido')

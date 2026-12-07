@@ -164,19 +164,22 @@ Desde el mismo buscador: si no existe, aparece **"＋ Nuevo cliente"**, se abre 
 - **Opcionales**: referencia personal (por ejemplo, "piso 2").
 - Si el teléfono ya existe, se avisa: "este número ya es de …".
 
-### 7.3 Tablero de la cocina (monitor) — "lista por zona" ✅
+### 7.3 Pendientes (monitor de la cocina) — "lista por zona" ✅
 
-Siempre abierto y con actualización en tiempo real.
+Cambio del 7 de dic: se quitó el paso "empacado" para que nadie tenga que tocar nada en la cocina.
 
-- **Arriba**: fecha y platillo del día, **cuenta regresiva al cierre de las 11:30**, total de platillos (de plan + sueltos), conteo por opción de proteína con el **total en kg a pesar** según las porciones, extras, y lo cobrado contra lo pendiente.
-- **Abajo**: pedidos **agrupados por zona** y, dentro de cada zona, **ordenados por hora de comida**. Cada fila muestra hora, cliente, cantidad, opción, etiquetas **Plan** o **Fiado** y estado (*por preparar → empacado → entregado*).
+Siempre abierto y con actualización en tiempo real. Muestra **solo lo que falta entregar**: cuando un pedido se tacha en Entregas desaparece de aquí solo, y los kg y extras se recalculan.
 
-### 7.4 Reparto (iPhone del papá)
+- **Arriba**: fecha y platillo del día, cuenta regresiva al cierre, cuántos platillos faltan, proteína en kg a pesar y extras de lo que falta.
+- **Abajo**: pedidos que faltan, **agrupados por zona** y ordenados por hora, con etiquetas **Plan** o **Fiado**.
 
-Misma lista por zona y hora, pensada para la calle:
-- Tocar para marcar **empacado** o **entregado**.
-- Ver si **hay que cobrar al entregar** y registrar el cobro.
-- Abrir la ubicación en Maps o Waze.
+### 7.4 Entregas (iPhone)
+
+La lista del día por zona y hora, para ir tachando. Estados: *por entregar → entregado*.
+- Un toque en la casilla lo marca **entregado** (y otro lo desmarca).
+- Si es "cobrar al entregar", al tacharlo aparecen efectivo / transferencia / tarjeta (o "entregar sin cobrar").
+- Tocar el resto de la fila abre ubicación, cobro y cancelar.
+- Arriba siguen el resumen del día (con lo cobrado) y el aviso de planes por renovar.
 
 ### 7.5 Plan semanal
 

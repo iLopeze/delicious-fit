@@ -19,6 +19,7 @@ export function AccionesPedido({ pedido, comisionPct, alCerrar }: { pedido: Pedi
     })
 
   const conTarjeta = pedido.venta + comision(pedido.venta, comisionPct)
+  const entregado = pedido.estado === 'entregado'
 
   return (
     <div className="fixed inset-0 z-20 flex items-end bg-black/40" onClick={alCerrar}>
@@ -27,21 +28,17 @@ export function AccionesPedido({ pedido, comisionPct, alCerrar }: { pedido: Pedi
           <b className="text-lg">{pedido.cliente}</b>
           <div className="text-sm text-gray-600">{pedido.lugar} · {pedido.detalle}</div>
         </div>
-        <div className="grid grid-cols-2 gap-2">
-          <button className="btn-sec" disabled={pendiente || pedido.estado === 'empacado'} onClick={() => correr(() => cambiarEstado(pedido.id, 'empacado'))}>Empacado</button>
-          <button className="btn-sec" disabled={pendiente || pedido.estado === 'entregado'} onClick={() => correr(() => cambiarEstado(pedido.id, 'entregado'))}>Entregado</button>
-        </div>
-
         {pedido.estadoPago === 'cobrar_al_entregar' && (
-          <div className="mt-3">
-            <span className="etiqueta">Cobrar {formatoPesos(pedido.venta)}</span>
+          <div>
+            <span className="etiqueta">Cobrar {formatoPesos(pedido.venta)}{!entregado && ' y marcar entregado'}</span>
             <div className="grid grid-cols-3 gap-2">
               {(['efectivo', 'transferencia', 'tarjeta'] as FormaPago[]).map((f) => (
-                <button key={f} className="btn-sec capitalize" disabled={pendiente} onClick={() => correr(() => cobrar(pedido.id, f))}>
+                <button key={f} className="btn-sec capitalize" disabled={pendiente} onClick={() => correr(async () => { await cobrar(pedido.id, f); if (!entregado) await cambiarEstado(pedido.id, 'entregado') })}>
                   {f}{f === 'tarjeta' && <span className="block text-xs">{formatoPesos(conTarjeta)}</span>}
                 </button>
               ))}
             </div>
+            {!entregado && <button className="btn-sec mt-2 w-full" disabled={pendiente} onClick={() => correr(() => cambiarEstado(pedido.id, 'entregado'))}>Entregar sin cobrar</button>}
           </div>
         )}
 

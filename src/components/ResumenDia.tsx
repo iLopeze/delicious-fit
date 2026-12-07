@@ -31,18 +31,18 @@ export function ResumenDia({ dia, titulo, esHoy, grande = false }: { dia: Dia; t
         <b className={grande ? 'text-2xl capitalize' : 'text-lg capitalize'}>{titulo} · {dia.menu?.nombre ?? 'Sin menú'}</b>
         {esHoy && <Cierre cierre={dia.cierre} />}
       </div>
-      <div className={`grid gap-2 ${grande ? 'grid-cols-4' : 'grid-cols-2'}`}>
-        <div className={kpi}><div className="text-xs text-gray-500">Platillos</div><b className="text-2xl">{r.platillos}</b> <span className="text-xs text-gray-500">{r.dePlan} plan + {r.sueltos} sueltos</span></div>
+      <div className={`grid gap-2 ${grande ? 'grid-cols-3' : 'grid-cols-2'}`}>
+        <div className={kpi}><div className="text-xs text-gray-500">{grande ? 'Faltan' : 'Platillos'}</div><b className="text-2xl">{r.platillos}</b> <span className="text-xs text-gray-500">{r.dePlan} plan + {r.sueltos} sueltos</span></div>
         <div className={kpi}>
           <div className="text-xs text-gray-500">Proteína a pesar</div>
           {r.proteinas.length ? r.proteinas.map((p) => <div key={p.proteina}><b>{p.proteina}</b> {p.platillos} → {(p.gramos / 1000).toFixed(2)} kg</div>) : <span>—</span>}
         </div>
         <div className={kpi}><div className="text-xs text-gray-500">Extras</div>{r.extras.length ? r.extras.map((e) => <div key={e.nombre}>{e.nombre} ×{e.cantidad}</div>) : '—'}</div>
-        <div className={kpi}>
+        {!grande && <div className={kpi}>
           <div className="text-xs text-gray-500">Cobrado / pendiente</div>
           <b>{formatoPesos(r.cobrado)}</b> / {formatoPesos(r.pendiente)}
           {r.fiado > 0 && <div className="text-rojo">Fiado {formatoPesos(r.fiado)}</div>}
-        </div>
+        </div>}
       </div>
     </div>
   )
