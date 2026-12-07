@@ -16,7 +16,7 @@ export default async function Hoy({ searchParams }: PageProps<'/hoy'>) {
         {fecha !== hoy && <Link href="/hoy" className="text-sm text-verde">Ir a hoy</Link>}
         <Link href={`/hoy?fecha=${sumarDias(fecha, 1)}`} className="btn-sec flex items-center" aria-label="Día siguiente">→</Link>
       </div>
-      <VistaDia key={fecha} dia={dia} fecha={fecha} titulo={fecha === hoy ? 'Hoy' : diaSemana(fecha)} esHoy={fecha === hoy} />
+      <VistaDia key={fecha} dia={dia} fecha={fecha} titulo={fecha === hoy ? 'Hoy' : diaSemana(fecha)} esHoy={fecha === hoy} acciones />
     </main>
   )
 }
