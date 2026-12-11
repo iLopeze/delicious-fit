@@ -33,3 +33,7 @@ test('pesos escritos a centavos', () => {
   expect(pesosACentavos('$1,186.30')).toBe(118630)
   expect(pesosACentavos('abc')).toBeNaN()
 })
+
+test('pérdida se muestra con el signo antes del $', () => {
+  expect(formatoPesos(-46340)).toBe('-$463.40')
+})

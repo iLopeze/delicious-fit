@@ -33,6 +33,7 @@ export function pesosACentavos(texto: string): number {
 }
 
 export function formatoPesos(centavos: number): string {
+  if (centavos < 0) return '-' + formatoPesos(-centavos)
   const pesos = centavos / 100
   return '$' + (centavos % 100 === 0 ? pesos.toLocaleString('es-MX') : pesos.toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 }))
 }
