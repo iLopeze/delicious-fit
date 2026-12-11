@@ -21,6 +21,7 @@ export const leerConGemini: LectorTicket = async ({ base64, mime }) => {
   const llave = process.env.GEMINI_API_KEY
   if (!llave) throw new Error('sin llave')
   const modelo = process.env.GEMINI_MODEL || 'gemini-3.1-flash-lite'
+  const signal = AbortSignal.timeout(8_000) // Netlify gratis corta a los 10 s; el reintento usa lo que quede
   const pedir = () => fetch(`https://generativelanguage.googleapis.com/v1beta/models/${modelo}:generateContent`, {
     method: 'POST',
     headers: { 'content-type': 'application/json', 'x-goog-api-key': llave },
@@ -28,7 +29,7 @@ export const leerConGemini: LectorTicket = async ({ base64, mime }) => {
       contents: [{ parts: [{ text: INSTRUCCION }, { inline_data: { mime_type: mime, data: base64 } }] }],
       generationConfig: { responseMimeType: 'application/json', responseSchema: ESQUEMA, temperature: 0 },
     }),
-    signal: AbortSignal.timeout(8_000), // Netlify gratis corta a los 10 s
+    signal,
   })
   let r = await pedir()
   // El plan gratis a veces responde "ocupado"; un segundo intento suele bastar
